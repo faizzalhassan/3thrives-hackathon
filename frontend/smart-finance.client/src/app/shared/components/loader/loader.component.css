@@ -1,0 +1,30 @@
+﻿.loader-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 28px 16px;
+}
+
+.loader-full-page {
+  min-height: 60vh;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2.5px solid #DBEAFE;
+  border-top-color: #2563EB;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.loader-text {
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

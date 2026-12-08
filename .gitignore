@@ -1,0 +1,36 @@
+﻿# .NET
+**/bin/
+**/obj/
+**/publish/
+**/TestResults/
+*.user
+*.suo
+*.cache
+
+# Angular / Node
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+**/.npm/
+
+# Environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/appsettings.Development.json
+**/secrets.json
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
