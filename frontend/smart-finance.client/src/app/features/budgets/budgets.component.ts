@@ -1,5 +1,4 @@
-﻿
-import { Component, inject, OnInit } from '@angular/core';
+﻿import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -34,13 +33,10 @@ interface Budget {
 
         <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p class="text-sm font-semibold text-blue-600">FINANCIAL PLANNING</p>
-            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-neutral-900">Budgets</h1>
-            <p class="mt-2 text-sm text-neutral-500">
-              Set spending limits and stay in control of your money.
-            </p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">FINANCIAL PLANNING</p>
+            <h1 class="mt-2 font-heading text-2xl font-bold text-slate-900 md:text-3xl">Budgets</h1>
+            <p class="mt-1 text-sm text-slate-500">Set spending limits and stay in control of your money.</p>
           </div>
-
           <button (click)="openCreate()"
             class="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800">
             <span class="text-lg">+</span> Create budget
@@ -59,30 +55,25 @@ interface Budget {
           </div>
         }
 
-        <section class="mb-6 grid gap-4 sm:grid-cols-3">
-          <article class="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p class="text-sm text-neutral-500">Total budget</p>
-            <p class="mt-3 text-2xl font-bold text-neutral-900">
-              {{ totalBudget | currency:'PKR':'symbol':'1.0-0' }}
-            </p>
-            <p class="mt-1 text-xs text-neutral-400">Allocated spending limit</p>
-          </article>
+        <!-- Stats pills -->
+        <section class="mb-6 flex flex-wrap gap-3">
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-4 py-2 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-neutral-400"></span>
+            <span class="text-sm text-neutral-500">Total budget</span>
+            <span class="text-sm font-bold text-neutral-900">{{ totalBudget | currency:'PKR':'symbol':'1.0-0' }}</span>
+          </div>
 
-          <article class="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p class="text-sm text-neutral-500">Total spent</p>
-            <p class="mt-3 text-2xl font-bold text-orange-600">
-              {{ totalSpent | currency:'PKR':'symbol':'1.0-0' }}
-            </p>
-            <p class="mt-1 text-xs text-neutral-400">Amount already used</p>
-          </article>
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-orange-500"></span>
+            <span class="text-sm text-orange-700">Spent</span>
+            <span class="text-sm font-bold text-orange-700">{{ totalSpent | currency:'PKR':'symbol':'1.0-0' }}</span>
+          </div>
 
-          <article class="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p class="text-sm text-neutral-500">Remaining</p>
-            <p class="mt-3 text-2xl font-bold text-emerald-600">
-              {{ totalRemaining | currency:'PKR':'symbol':'1.0-0' }}
-            </p>
-            <p class="mt-1 text-xs text-neutral-400">Available budget balance</p>
-          </article>
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span class="text-sm text-emerald-700">Remaining</span>
+            <span class="text-sm font-bold text-emerald-700">{{ totalRemaining | currency:'PKR':'symbol':'1.0-0' }}</span>
+          </div>
         </section>
 
         @if (loading) {
@@ -346,6 +337,7 @@ interface Budget {
 })
 export class BudgetsComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private api = environment.apiUrl;
 
   budgets: Budget[] = [];
@@ -412,16 +404,21 @@ export class BudgetsComponent implements OnInit {
     this.http.get<Budget[]>(`${this.api}/budgets`)
       .pipe(
         timeout(15000),
-        finalize(() => this.loading = false)
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        })
       )
       .subscribe({
         next: data => {
           this.budgets = data;
+          this.cdr.detectChanges();
         },
         error: err => {
           this.pageError = err.name === 'TimeoutError'
             ? 'Loading budgets timed out. Please try again.'
             : err.error?.message || 'Unable to load budgets.';
+          this.cdr.detectChanges();
         }
       });
 
@@ -430,9 +427,11 @@ export class BudgetsComponent implements OnInit {
       .subscribe({
         next: data => {
           this.categories = data.filter(c => c.type === 'Expense');
+          this.cdr.detectChanges();
         },
         error: () => {
           this.pageError = 'Unable to load categories.';
+          this.cdr.detectChanges();
         }
       });
   }
@@ -493,19 +492,23 @@ export class BudgetsComponent implements OnInit {
       year: Number(this.form.year)
     };
 
-    const request = this.editing
+    const wasEditing = this.editing;
+    const request = wasEditing
       ? this.http.put(`${this.api}/budgets/${this.editingId}`, payload)
       : this.http.post(`${this.api}/budgets`, payload);
 
     request
       .pipe(
         timeout(15000),
-        finalize(() => this.saving = false)
+        finalize(() => {
+          this.saving = false;
+          this.cdr.detectChanges();
+        })
       )
       .subscribe({
         next: () => {
           this.drawerOpen = false;
-          this.success = this.editing
+          this.success = wasEditing
             ? 'Budget updated successfully.'
             : 'Budget created successfully.';
           this.loadData();
@@ -514,6 +517,7 @@ export class BudgetsComponent implements OnInit {
           this.drawerError = err.name === 'TimeoutError'
             ? 'The request timed out. Please check your budgets before trying again.'
             : err.error?.message || err.error?.title || 'Unable to save budget.';
+          this.cdr.detectChanges();
         }
       });
   }
@@ -530,6 +534,7 @@ export class BudgetsComponent implements OnInit {
         },
         error: () => {
           this.pageError = 'Unable to delete budget.';
+          this.cdr.detectChanges();
         }
       });
   }

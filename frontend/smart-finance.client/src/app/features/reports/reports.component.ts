@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -27,16 +27,49 @@ interface ReportData {
       <div class="mx-auto max-w-7xl">
 
         <header class="mb-8">
-          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">
-            FINANCIAL INSIGHTS
-          </p>
-          <h1 class="mt-2 font-heading text-2xl font-bold text-slate-900 md:text-3xl">
-            Reports & Analytics
-          </h1>
-          <p class="mt-1 text-sm text-slate-500">
-            Understand your financial activity and spending patterns.
-          </p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">FINANCIAL INSIGHTS</p>
+          <h1 class="mt-2 font-heading text-2xl font-bold text-slate-900 md:text-3xl">Reports & Analytics</h1>
+          <p class="mt-1 text-sm text-slate-500">Understand your financial activity and spending patterns.</p>
         </header>
+
+        @if (loading) {
+          <section class="mb-6 flex flex-wrap gap-3">
+            @for (item of [1,2,3,4]; track item) {
+              <div class="h-10 w-44 animate-pulse rounded-full border border-slate-200 bg-white"></div>
+            }
+          </section>
+        } @else if (report) {
+          <!-- Stats pills -->
+          <section class="mb-6 flex flex-wrap gap-3">
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+              <span class="text-sm text-emerald-700">Income</span>
+              <span class="text-sm font-bold text-emerald-700">{{ report.totalIncome | currency:'PKR':'symbol':'1.0-0' }}</span>
+            </div>
+
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+              <span class="text-sm text-rose-700">Expenses</span>
+              <span class="text-sm font-bold text-rose-700">{{ report.totalExpenses | currency:'PKR':'symbol':'1.0-0' }}</span>
+            </div>
+
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full"
+                [class.bg-emerald-500]="report.balance >= 0"
+                [class.bg-rose-500]="report.balance < 0"></span>
+              <span class="text-sm text-slate-500">Net balance</span>
+              <span class="text-sm font-bold"
+                [class.text-slate-900]="report.balance >= 0"
+                [class.text-rose-600]="report.balance < 0">{{ report.balance | currency:'PKR':'symbol':'1.0-0' }}</span>
+            </div>
+
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-blue-500"></span>
+              <span class="text-sm text-blue-700">Transactions</span>
+              <span class="text-sm font-bold text-blue-700">{{ report.transactionCount }}</span>
+            </div>
+          </section>
+        }
 
         <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5">
           <div class="mb-4">
@@ -77,17 +110,7 @@ interface ReportData {
           </div>
         }
 
-        @if (loading) {
-          <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @for (item of [1,2,3,4]; track item) {
-              <div class="animate-pulse rounded-2xl border border-slate-200 bg-white p-5">
-                <div class="h-3 w-24 rounded bg-slate-100"></div>
-                <div class="mt-5 h-7 w-32 rounded bg-slate-100"></div>
-                <div class="mt-3 h-3 w-20 rounded bg-slate-100"></div>
-              </div>
-            }
-          </section>
-        } @else if (report) {
+        @if (!loading && report) {
 
           <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -96,44 +119,9 @@ interface ReportData {
                 {{ report.startDate | date:'mediumDate' }} – {{ report.endDate | date:'mediumDate' }}
               </p>
             </div>
-            <span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-              {{ report.transactionCount }} transactions
-            </span>
           </div>
 
-          <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <article class="rounded-2xl border border-slate-200 bg-white p-5">
-              <p class="text-xs font-medium text-slate-500">Total income</p>
-              <p class="mt-3 text-xl font-bold text-emerald-600">
-                {{ report.totalIncome | currency:'PKR':'symbol':'1.0-0' }}
-              </p>
-              <p class="mt-1 text-xs text-slate-400">Money received</p>
-            </article>
-
-            <article class="rounded-2xl border border-slate-200 bg-white p-5">
-              <p class="text-xs font-medium text-slate-500">Total expenses</p>
-              <p class="mt-3 text-xl font-bold text-rose-600">
-                {{ report.totalExpenses | currency:'PKR':'symbol':'1.0-0' }}
-              </p>
-              <p class="mt-1 text-xs text-slate-400">Money spent</p>
-            </article>
-
-            <article class="rounded-2xl border border-slate-200 bg-white p-5">
-              <p class="text-xs font-medium text-slate-500">Net balance</p>
-              <p class="mt-3 text-xl font-bold text-slate-900">
-                {{ report.balance | currency:'PKR':'symbol':'1.0-0' }}
-              </p>
-              <p class="mt-1 text-xs text-slate-400">Income minus expenses</p>
-            </article>
-
-            <article class="rounded-2xl border border-slate-200 bg-white p-5">
-              <p class="text-xs font-medium text-slate-500">Transactions</p>
-              <p class="mt-3 text-xl font-bold text-slate-900">{{ report.transactionCount }}</p>
-              <p class="mt-1 text-xs text-slate-400">Recorded activities</p>
-            </article>
-          </section>
-
-          <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+          <section class="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
             <div class="mb-6">
               <h2 class="font-heading text-base font-bold text-slate-900">Expense breakdown</h2>
               <p class="mt-1 text-xs text-slate-500">Spending grouped by category</p>
@@ -181,6 +169,7 @@ interface ReportData {
 })
 export class ReportsComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private api = environment.apiUrl;
 
   report: ReportData | null = null;
@@ -224,10 +213,12 @@ export class ReportsComponent implements OnInit {
       next: result => {
         this.report = result;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: err => {
         this.error = err.error?.message || err.error?.title || 'Unable to generate report.';
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -262,10 +253,12 @@ export class ReportsComponent implements OnInit {
         link.click();
         URL.revokeObjectURL(url);
         this.exporting = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.error = 'Unable to export CSV report.';
         this.exporting = false;
+        this.cdr.detectChanges();
       }
     });
   }

@@ -21,6 +21,9 @@ interface Category {
   type: string;
 }
 
+type SortKey = 'description' | 'categoryName' | 'transactionDate' | 'type' | 'amount';
+type SortDir = 'asc' | 'desc';
+
 @Component({
   selector: 'app-transactions',
   standalone: true,
@@ -31,9 +34,9 @@ interface Category {
 
         <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p class="text-sm font-semibold text-blue-600">FINANCIAL ACTIVITY</p>
-            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-neutral-900">Transactions</h1>
-            <p class="mt-2 text-sm text-neutral-500">Keep track of every rupee coming in and going out.</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">FINANCIAL ACTIVITY</p>
+            <h1 class="mt-2 font-heading text-2xl font-bold text-slate-900 md:text-3xl">Transactions</h1>
+            <p class="mt-1 text-sm text-slate-500">Keep track of every rupee coming in and going out.</p>
           </div>
           <button (click)="openCreate()"
             class="inline-flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800">
@@ -43,29 +46,32 @@ interface Category {
 
         @if (success) {
           <div class="mb-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
-            <span class="font-bold">âœ“</span> {{ success }}
+            <span class="font-bold">✓</span> {{ success }}
           </div>
         }
         @if (pageError) {
           <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{{ pageError }}</div>
         }
 
-        <section class="mb-6 grid gap-4 sm:grid-cols-3">
-          <article class="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p class="text-sm text-neutral-500">Total transactions</p>
-            <p class="mt-3 text-2xl font-bold text-neutral-900">{{ transactions.length }}</p>
-            <p class="mt-1 text-xs text-neutral-400">Recorded activities</p>
-          </article>
-          <article class="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p class="text-sm text-neutral-500">Total income</p>
-            <p class="mt-3 text-2xl font-bold text-emerald-600">{{ totalIncome | currency:'PKR':'symbol':'1.0-0' }}</p>
-            <p class="mt-1 text-xs text-neutral-400">Money received</p>
-          </article>
-          <article class="rounded-2xl border border-neutral-200 bg-white p-5">
-            <p class="text-sm text-neutral-500">Total expenses</p>
-            <p class="mt-3 text-2xl font-bold text-red-600">{{ totalExpenses | currency:'PKR':'symbol':'1.0-0' }}</p>
-            <p class="mt-1 text-xs text-neutral-400">Money spent</p>
-          </article>
+        <!-- Stats pills -->
+        <section class="mb-6 flex flex-wrap gap-3">
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-4 py-2 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-neutral-400"></span>
+            <span class="text-sm text-neutral-500">Transactions</span>
+            <span class="text-sm font-bold text-neutral-900">{{ transactions.length }}</span>
+          </div>
+
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            <span class="text-sm text-emerald-700">Income</span>
+            <span class="text-sm font-bold text-emerald-700">{{ totalIncome | currency:'PKR':'symbol':'1.0-0' }}</span>
+          </div>
+
+          <div class="inline-flex items-center gap-2.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 shadow-sm">
+            <span class="h-2 w-2 rounded-full bg-red-500"></span>
+            <span class="text-sm text-red-700">Expenses</span>
+            <span class="text-sm font-bold text-red-700">{{ totalExpenses | currency:'PKR':'symbol':'1.0-0' }}</span>
+          </div>
         </section>
 
         <section class="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
@@ -74,7 +80,7 @@ interface Category {
               <h2 class="font-bold text-neutral-900">All transactions</h2>
               <p class="mt-1 text-xs text-neutral-500">Review and manage your financial activity</p>
             </div>
-            <select [(ngModel)]="filterType"
+            <select [(ngModel)]="filterType" (ngModelChange)="applyView()"
               class="rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500">
               <option value="All">All types</option>
               <option value="Income">Income</option>
@@ -97,7 +103,7 @@ interface Category {
             </div>
           } @else if (filteredTransactions.length === 0) {
             <div class="p-14 text-center">
-              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-100 text-2xl text-neutral-400">â†—</div>
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-100 text-2xl text-neutral-400">↗</div>
               <h3 class="mt-4 font-bold text-neutral-800">No transactions found</h3>
               <p class="mt-1 text-sm text-neutral-500">Add a transaction to start tracking your activity.</p>
             </div>
@@ -106,11 +112,41 @@ interface Category {
               <table class="w-full text-left text-sm">
                 <thead class="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                   <tr>
-                    <th class="px-5 py-4 font-semibold">Description</th>
-                    <th class="px-5 py-4 font-semibold">Category</th>
-                    <th class="px-5 py-4 font-semibold">Date</th>
-                    <th class="px-5 py-4 font-semibold">Type</th>
-                    <th class="px-5 py-4 text-right font-semibold">Amount</th>
+                    <th class="px-5 py-4 font-semibold" [attr.aria-sort]="ariaSort('description')">
+                      <button type="button" (click)="sortBy('description')"
+                        class="inline-flex items-center gap-1.5 uppercase tracking-wide transition hover:text-neutral-900"
+                        [class.text-neutral-900]="sortKey === 'description'">
+                        Description <span class="text-[11px]" [class.opacity-40]="sortKey !== 'description'">{{ sortIcon('description') }}</span>
+                      </button>
+                    </th>
+                    <th class="px-5 py-4 font-semibold" [attr.aria-sort]="ariaSort('categoryName')">
+                      <button type="button" (click)="sortBy('categoryName')"
+                        class="inline-flex items-center gap-1.5 uppercase tracking-wide transition hover:text-neutral-900"
+                        [class.text-neutral-900]="sortKey === 'categoryName'">
+                        Category <span class="text-[11px]" [class.opacity-40]="sortKey !== 'categoryName'">{{ sortIcon('categoryName') }}</span>
+                      </button>
+                    </th>
+                    <th class="px-5 py-4 font-semibold" [attr.aria-sort]="ariaSort('transactionDate')">
+                      <button type="button" (click)="sortBy('transactionDate')"
+                        class="inline-flex items-center gap-1.5 uppercase tracking-wide transition hover:text-neutral-900"
+                        [class.text-neutral-900]="sortKey === 'transactionDate'">
+                        Date <span class="text-[11px]" [class.opacity-40]="sortKey !== 'transactionDate'">{{ sortIcon('transactionDate') }}</span>
+                      </button>
+                    </th>
+                    <th class="px-5 py-4 font-semibold" [attr.aria-sort]="ariaSort('type')">
+                      <button type="button" (click)="sortBy('type')"
+                        class="inline-flex items-center gap-1.5 uppercase tracking-wide transition hover:text-neutral-900"
+                        [class.text-neutral-900]="sortKey === 'type'">
+                        Type <span class="text-[11px]" [class.opacity-40]="sortKey !== 'type'">{{ sortIcon('type') }}</span>
+                      </button>
+                    </th>
+                    <th class="px-5 py-4 text-right font-semibold" [attr.aria-sort]="ariaSort('amount')">
+                      <button type="button" (click)="sortBy('amount')"
+                        class="inline-flex items-center gap-1.5 uppercase tracking-wide transition hover:text-neutral-900"
+                        [class.text-neutral-900]="sortKey === 'amount'">
+                        Amount <span class="text-[11px]" [class.opacity-40]="sortKey !== 'amount'">{{ sortIcon('amount') }}</span>
+                      </button>
+                    </th>
                     <th class="px-5 py-4 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
@@ -188,7 +224,7 @@ interface Category {
                   [class.text-red-700]="form.type === 'Expense'"
                   [class.border-neutral-200]="form.type !== 'Expense'"
                   [class.text-neutral-500]="form.type !== 'Expense'">
-                  <span>âˆ’</span> Expense
+                  <span>−</span> Expense
                 </button>
                 <button type="button" (click)="setType('Income')"
                   class="flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm font-semibold transition"
@@ -254,7 +290,6 @@ interface Category {
                 class="w-full rounded-xl border border-neutral-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
             </div>
 
-
           </form>
         </div>
 
@@ -276,6 +311,8 @@ export class TransactionsComponent implements OnInit {
   private api = environment.apiUrl;
 
   transactions: Transaction[] = [];
+  // Filtered + sorted list shown in the table. Recomputed by applyView().
+  filteredTransactions: Transaction[] = [];
   categories: Category[] = [];
   loading = true;
   saving = false;
@@ -287,6 +324,10 @@ export class TransactionsComponent implements OnInit {
   pageError = '';
   success = '';
   filterType = 'All';
+
+  // Sorting (default: newest first)
+  sortKey: SortKey = 'transactionDate';
+  sortDir: SortDir = 'desc';
 
   form = this.emptyForm();
 
@@ -304,12 +345,6 @@ export class TransactionsComponent implements OnInit {
     return this.categories.filter(c => c.type === this.form.type);
   }
 
-  get filteredTransactions(): Transaction[] {
-    return this.filterType === 'All'
-      ? this.transactions
-      : this.transactions.filter(t => t.type === this.filterType);
-  }
-
   get totalIncome(): number {
     return this.transactions.filter(t => t.type === 'Income')
       .reduce((sum, t) => sum + Number(t.amount), 0);
@@ -324,16 +359,71 @@ export class TransactionsComponent implements OnInit {
     this.loadData();
   }
 
+  /** Rebuilds the filtered and sorted list. Call whenever data, filter or sort changes. */
+  applyView(): void {
+    const list = this.filterType === 'All'
+      ? [...this.transactions]
+      : this.transactions.filter(t => t.type === this.filterType);
+
+    const dir = this.sortDir === 'asc' ? 1 : -1;
+    const key = this.sortKey;
+
+    this.filteredTransactions = list.sort((a, b) => {
+      let result: number;
+
+      if (key === 'amount') {
+        result = Number(a.amount) - Number(b.amount);
+      } else if (key === 'transactionDate') {
+        const aTime = new Date(a.transactionDate).getTime() || 0;
+        const bTime = new Date(b.transactionDate).getTime() || 0;
+        result = aTime - bTime;
+      } else {
+        result = (a[key] || '').toString().localeCompare((b[key] || '').toString(), undefined, {
+          sensitivity: 'base'
+        });
+      }
+
+      return result * dir;
+    });
+  }
+
+  sortBy(key: SortKey): void {
+    if (this.sortKey === key) {
+      this.sortDir = this.sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortKey = key;
+      // Dates and amounts feel natural newest/largest first; text starts A-Z
+      this.sortDir = key === 'transactionDate' || key === 'amount' ? 'desc' : 'asc';
+    }
+    this.applyView();
+    this.cdr.detectChanges();
+  }
+
+  sortIcon(key: SortKey): string {
+    if (this.sortKey !== key) return '↕';
+    return this.sortDir === 'asc' ? '↑' : '↓';
+  }
+
+  ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
+    if (this.sortKey !== key) return 'none';
+    return this.sortDir === 'asc' ? 'ascending' : 'descending';
+  }
+
   loadData(): void {
     this.loading = true;
+    this.pageError = '';
+
     this.http.get<Transaction[]>(`${this.api}/transactions`).subscribe({
       next: data => {
         this.transactions = data;
+        this.applyView();
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.pageError = 'Unable to load transactions. Please check the API.';
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
 
@@ -402,22 +492,32 @@ export class TransactionsComponent implements OnInit {
       transactionDate: this.form.transactionDate
     };
 
-    const request = this.editing
+    const wasEditing = this.editing;
+    const request = wasEditing
       ? this.http.put(`${this.api}/transactions/${this.editingId}`, payload)
       : this.http.post(`${this.api}/transactions`, payload);
 
-    request.pipe(timeout(15000), finalize(() => { this.saving = false; })).subscribe({
-      next: () => {
-        this.saving = false;
-        this.drawerOpen = false;
-        this.success = this.editing ? 'Transaction updated successfully.' : 'Transaction added successfully.';
-        this.loadData();
-      },
-      error: err => {
-        this.saving = false;
-        this.drawerError = err.error?.message || err.error?.title || 'Unable to save transaction.';
-      }
-    });
+    request
+      .pipe(
+        timeout(15000),
+        finalize(() => {
+          this.saving = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.drawerOpen = false;
+          this.success = wasEditing
+            ? 'Transaction updated successfully.'
+            : 'Transaction added successfully.';
+          this.loadData();
+        },
+        error: err => {
+          this.drawerError = err.error?.message || err.error?.title || 'Unable to save transaction.';
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   deleteTransaction(id: string): void {
@@ -428,9 +528,10 @@ export class TransactionsComponent implements OnInit {
         this.success = 'Transaction deleted successfully.';
         this.loadData();
       },
-      error: () => this.pageError = 'Unable to delete transaction.'
+      error: () => {
+        this.pageError = 'Unable to delete transaction.';
+        this.cdr.detectChanges();
+      }
     });
   }
 }
-
-

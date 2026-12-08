@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -215,6 +215,7 @@ interface SavingsGoal {
 })
 export class SavingsGoalsComponent implements OnInit {
   private http = inject(HttpClient);
+  private cdr = inject(ChangeDetectorRef);
   private api = environment.apiUrl;
 
   Math = Math;
@@ -244,15 +245,18 @@ export class SavingsGoalsComponent implements OnInit {
 
   loadGoals(): void {
     this.loading = true;
+    this.pageError = '';
 
     this.http.get<SavingsGoal[]>(`${this.api}/savingsgoals`).subscribe({
       next: result => {
         this.goals = result;
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: () => {
         this.pageError = 'Unable to load savings goals.';
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -300,23 +304,25 @@ export class SavingsGoalsComponent implements OnInit {
 
     this.saving = true;
 
+    const wasEditing = !!this.editingId;
     const request = this.editingId
       ? this.http.put(`${this.api}/savingsgoals/${this.editingId}`, payload)
       : this.http.post(`${this.api}/savingsgoals`, payload);
 
     request.subscribe({
       next: () => {
-        const wasEditing = !!this.editingId;
         this.saving = false;
         this.drawerOpen = false;
         this.success = wasEditing
           ? 'Savings goal updated successfully.'
           : 'Savings goal created successfully.';
+        this.cdr.detectChanges();
         this.loadGoals();
       },
       error: err => {
         this.saving = false;
         this.drawerError = err.error?.message || err.error?.title || 'Unable to save savings goal.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -327,9 +333,13 @@ export class SavingsGoalsComponent implements OnInit {
     this.http.delete(`${this.api}/savingsgoals/${id}`).subscribe({
       next: () => {
         this.success = 'Savings goal deleted successfully.';
+        this.cdr.detectChanges();
         this.loadGoals();
       },
-      error: () => this.pageError = 'Unable to delete savings goal.'
+      error: () => {
+        this.pageError = 'Unable to delete savings goal.';
+        this.cdr.detectChanges();
+      }
     });
   }
 }

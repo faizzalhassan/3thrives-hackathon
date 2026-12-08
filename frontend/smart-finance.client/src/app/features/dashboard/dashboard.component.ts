@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -42,29 +41,26 @@ interface DashboardData {
   standalone: true,
   imports: [CommonModule, FormsModule, CurrencyPipe, DatePipe, RouterLink],
   template: `
-    <main class="min-h-screen bg-[#F5F7FA] px-4 py-6 sm:px-6 lg:px-8">
+    <main class="min-h-screen bg-[#FAFAFA] p-5 md:p-8">
       <div class="mx-auto max-w-7xl">
 
         <header class="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">
-              Financial overview
-            </p>
-            <p class="mt-1 text-sm text-slate-500">
-              Track your money, spending and savings in one place.
-            </p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">FINANCIAL OVERVIEW</p>
+            <h1 class="mt-2 font-heading text-2xl font-bold text-slate-900 md:text-3xl">Dashboard</h1>
+            <p class="mt-1 text-sm text-slate-500">Track your money, spending and savings in one place.</p>
           </div>
 
           <div class="flex gap-2">
             <select [(ngModel)]="selectedMonth" (ngModelChange)="loadDashboard()"
-              class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 shadow-sm outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100">
+              class="rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500">
               @for (m of months; track m.value) {
                 <option [ngValue]="m.value">{{ m.label }}</option>
               }
             </select>
 
             <select [(ngModel)]="selectedYear" (ngModelChange)="loadDashboard()"
-              class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-slate-700 shadow-sm outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-100">
+              class="rounded-xl border border-neutral-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500">
               @for (y of years; track y) {
                 <option [ngValue]="y">{{ y }}</option>
               }
@@ -73,251 +69,194 @@ interface DashboardData {
         </header>
 
         @if (error) {
-          <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-700">
+          <div class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {{ error }}
           </div>
         }
 
         @if (loading) {
-          <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section class="mb-6 flex flex-wrap gap-3">
             @for (item of [1,2,3,4]; track item) {
-              <div class="animate-pulse rounded-xl border border-slate-200 bg-white p-5">
-                <div class="h-3 w-24 rounded bg-slate-100"></div>
-                <div class="mt-5 h-7 w-36 rounded bg-slate-100"></div>
-                <div class="mt-3 h-3 w-28 rounded bg-slate-100"></div>
-              </div>
+              <div class="h-10 w-44 animate-pulse rounded-full border border-neutral-200 bg-white"></div>
             }
           </section>
+
+          <div class="grid gap-5 lg:grid-cols-5">
+            <div class="h-80 animate-pulse rounded-2xl border border-neutral-200 bg-white lg:col-span-3"></div>
+            <div class="h-80 animate-pulse rounded-2xl border border-neutral-200 bg-white lg:col-span-2"></div>
+          </div>
         } @else if (data) {
 
-          <!-- KPI Cards -->
-          <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-            <article class="group rounded-xl border border-slate-200 border-l-4 border-l-slate-800 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-semibold text-slate-500">Total balance</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-lg font-semibold text-slate-700">₨</span>
-              </div>
-              <p class="mt-5 text-2xl font-bold tracking-tight text-slate-900">
+          <!-- Stats pills -->
+          <section class="mb-6 flex flex-wrap gap-3">
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-neutral-200 bg-white px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full"
+                [class.bg-neutral-800]="data.balance >= 0"
+                [class.bg-red-500]="data.balance < 0"></span>
+              <span class="text-sm text-neutral-500">Balance</span>
+              <span class="text-sm font-bold"
+                [class.text-neutral-900]="data.balance >= 0"
+                [class.text-red-600]="data.balance < 0">
                 {{ data.balance | currency:'PKR':'symbol':'1.0-0' }}
-              </p>
-              <p class="mt-2 text-[11px] text-slate-400">All-time income minus expenses</p>
-            </article>
+              </span>
+            </div>
 
-            <article class="group rounded-xl border border-slate-200 border-l-4 border-l-emerald-500 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-semibold text-slate-500">Total income</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-lg font-bold text-emerald-700">↗</span>
-              </div>
-              <p class="mt-5 text-2xl font-bold tracking-tight text-emerald-700">
-                {{ data.totalIncome | currency:'PKR':'symbol':'1.0-0' }}
-              </p>
-              <p class="mt-2 text-[11px] text-slate-400">Income for selected month</p>
-            </article>
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+              <span class="text-sm text-emerald-700">Income</span>
+              <span class="text-sm font-bold text-emerald-700">{{ data.totalIncome | currency:'PKR':'symbol':'1.0-0' }}</span>
+            </div>
 
-            <article class="group rounded-xl border border-slate-200 border-l-4 border-l-rose-500 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-semibold text-slate-500">Total expenses</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-lg font-bold text-rose-600">↘</span>
-              </div>
-              <p class="mt-5 text-2xl font-bold tracking-tight text-rose-600">
-                {{ data.totalExpenses | currency:'PKR':'symbol':'1.0-0' }}
-              </p>
-              <p class="mt-2 text-[11px] text-slate-400">Expenses for selected month</p>
-            </article>
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-red-500"></span>
+              <span class="text-sm text-red-700">Expenses</span>
+              <span class="text-sm font-bold text-red-700">{{ data.totalExpenses | currency:'PKR':'symbol':'1.0-0' }}</span>
+            </div>
 
-            <article class="group rounded-xl border border-slate-200 border-l-4 border-l-teal-500 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
-              <div class="flex items-center justify-between">
-                <p class="text-xs font-semibold text-slate-500">Savings rate</p>
-                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-lg font-bold text-teal-700">%</span>
-              </div>
-              <p class="mt-5 text-2xl font-bold tracking-tight text-slate-900">
-                {{ data.savingsRate | number:'1.1-1' }}%
-              </p>
-              <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                <div class="h-full rounded-full bg-teal-600 transition-all duration-500"
-                  [style.width.%]="clamp(data.savingsRate)"></div>
-              </div>
-            </article>
+            <div class="inline-flex items-center gap-2.5 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 shadow-sm">
+              <span class="h-2 w-2 rounded-full bg-blue-500"></span>
+              <span class="text-sm text-blue-700">Savings rate</span>
+              <span class="text-sm font-bold text-blue-700">{{ data.savingsRate | number:'1.1-1' }}%</span>
+            </div>
           </section>
 
-          <!-- Monthly comparison and expense breakdown -->
-          <section class="mt-6 grid gap-5 xl:grid-cols-2">
+          <!-- Charts -->
+          <section class="grid gap-5 lg:grid-cols-5">
 
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <article class="rounded-2xl border border-neutral-200 bg-white p-5 md:p-6 lg:col-span-3">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 class="text-sm font-bold text-slate-900">Income vs expenses</h2>
-                  <p class="mt-1 text-xs text-slate-400">Monthly comparison over six months</p>
+                  <h2 class="font-bold text-neutral-900">Income vs expenses</h2>
+                  <p class="mt-1 text-xs text-neutral-500">Monthly comparison over the last six months</p>
                 </div>
-                <div class="flex gap-3 text-[11px] text-slate-500">
+                <div class="flex gap-4 text-xs text-neutral-500">
                   <span class="flex items-center gap-1.5">
-                    <span class="h-2 w-2 rounded-sm bg-teal-600"></span>Income
+                    <span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Income
                   </span>
                   <span class="flex items-center gap-1.5">
-                    <span class="h-2 w-2 rounded-sm bg-rose-400"></span>Expenses
+                    <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>Expenses
                   </span>
                 </div>
               </div>
 
               @if (data.monthlyTrends.length) {
-                <div class="mt-7 space-y-6">
+                <div class="mt-8 flex h-60 items-end gap-3 border-b border-neutral-100 sm:gap-5">
                   @for (trend of data.monthlyTrends; track trend.year + '-' + trend.month) {
-                    <div>
-                      <div class="mb-2 flex items-center justify-between gap-3">
-                        <span class="w-12 text-xs font-semibold text-slate-600">{{ trend.label }}</span>
-                        <span class="text-[10px] text-slate-400">
-                          {{ trend.income + trend.expenses | currency:'PKR':'symbol':'1.0-0' }}
-                        </span>
-                      </div>
-                      <div class="space-y-2">
-                        <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                          <div class="h-full rounded-full bg-teal-600 transition-all duration-500"
-                            [style.width.%]="barWidth(trend.income)"></div>
-                        </div>
-                        <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                          <div class="h-full rounded-full bg-rose-400 transition-all duration-500"
-                            [style.width.%]="barWidth(trend.expenses)"></div>
-                        </div>
-                      </div>
+                    <div class="flex h-full flex-1 items-end justify-center gap-1.5">
+                      <div class="w-full max-w-7 rounded-t-lg bg-emerald-500 transition-all duration-500"
+                        [style.height.%]="barHeight(trend.income)"
+                        [title]="'Income: ' + trend.income"></div>
+                      <div class="w-full max-w-7 rounded-t-lg bg-red-400 transition-all duration-500"
+                        [style.height.%]="barHeight(trend.expenses)"
+                        [title]="'Expenses: ' + trend.expenses"></div>
                     </div>
                   }
                 </div>
+                <div class="mt-3 flex gap-3 sm:gap-5">
+                  @for (trend of data.monthlyTrends; track trend.year + '-' + trend.month) {
+                    <span class="flex-1 text-center text-xs font-medium text-neutral-500">{{ trend.label }}</span>
+                  }
+                </div>
               } @else {
-                <p class="py-16 text-center text-xs text-slate-400">No monthly trend data available.</p>
+                <p class="py-16 text-center text-sm text-neutral-500">No monthly data available.</p>
               }
             </article>
 
-            <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <article class="rounded-2xl border border-neutral-200 bg-white p-5 md:p-6 lg:col-span-2">
               <div>
-                <h2 class="text-sm font-bold text-slate-900">Expense breakdown</h2>
-                <p class="mt-1 text-xs text-slate-400">Distribution of spending by category</p>
+                <h2 class="font-bold text-neutral-900">Expense breakdown</h2>
+                <p class="mt-1 text-xs text-neutral-500">Where your money went this month</p>
               </div>
 
               @if (data.expenseBreakdown.length) {
-                <div class="mt-5 flex flex-col items-center gap-6 sm:flex-row sm:justify-around">
-                  <div class="relative h-48 w-48 shrink-0">
+                <div class="mt-6 flex justify-center">
+                  <div class="relative h-44 w-44 shrink-0">
                     <svg viewBox="0 0 42 42" class="h-full w-full -rotate-90">
-                      <circle cx="21" cy="21" r="15.915" fill="none" stroke="#F1F5F9" stroke-width="5"></circle>
+                      <circle cx="21" cy="21" r="15.915" fill="none" stroke="#F5F5F5" stroke-width="5"></circle>
                       @for (item of data.expenseBreakdown; track item.categoryId; let i = $index) {
                         <circle cx="21" cy="21" r="15.915" fill="none"
                           [attr.stroke]="chartColors[i % chartColors.length]"
                           stroke-width="5"
                           [attr.stroke-dasharray]="donutDash(item.percentage)"
-                          [attr.stroke-dashoffset]="donutOffset(i)"
-                          stroke-linecap="round"></circle>
+                          [attr.stroke-dashoffset]="donutOffset(i)"></circle>
                       }
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                      <span class="text-[10px] font-medium text-slate-400">Total expenses</span>
-                      <strong class="mt-1 text-sm font-bold text-slate-900">
+                      <span class="text-[11px] text-neutral-500">Total spent</span>
+                      <strong class="mt-0.5 text-sm font-bold text-neutral-900">
                         {{ data.totalExpenses | currency:'PKR':'symbol':'1.0-0' }}
                       </strong>
                     </div>
                   </div>
-
-                  <div class="w-full space-y-4">
-                    @for (item of data.expenseBreakdown; track item.categoryId; let i = $index) {
-                      <div class="flex items-center justify-between gap-3">
-                        <div class="flex min-w-0 items-center gap-2.5">
-                          <span class="h-2.5 w-2.5 shrink-0 rounded-sm"
-                            [style.background]="chartColors[i % chartColors.length]"></span>
-                          <span class="truncate text-xs font-medium text-slate-600">{{ item.categoryName }}</span>
-                        </div>
-                        <div class="shrink-0 text-right">
-                          <p class="text-xs font-bold text-slate-800">{{ item.percentage | number:'1.0-1' }}%</p>
-                          <p class="text-[10px] text-slate-400">{{ item.amount | currency:'PKR':'symbol':'1.0-0' }}</p>
-                        </div>
-                      </div>
-                    }
-                  </div>
                 </div>
+
+                <ul class="mt-6 space-y-3">
+                  @for (item of data.expenseBreakdown; track item.categoryId; let i = $index) {
+                    <li class="flex items-center justify-between gap-3">
+                      <div class="flex min-w-0 items-center gap-2.5">
+                        <span class="h-2.5 w-2.5 shrink-0 rounded-full"
+                          [style.background]="chartColors[i % chartColors.length]"></span>
+                        <span class="truncate text-sm text-neutral-600">{{ item.categoryName }}</span>
+                      </div>
+                      <div class="shrink-0 text-right">
+                        <span class="text-sm font-bold text-neutral-900">{{ item.amount | currency:'PKR':'symbol':'1.0-0' }}</span>
+                        <span class="ml-2 text-xs text-neutral-400">{{ item.percentage | number:'1.0-0' }}%</span>
+                      </div>
+                    </li>
+                  }
+                </ul>
               } @else {
                 <div class="flex h-52 items-center justify-center text-center">
-                  <p class="text-xs text-slate-400">No expenses recorded for this month.</p>
+                  <p class="text-sm text-neutral-500">No expenses recorded for this month.</p>
                 </div>
               }
             </article>
           </section>
 
-          <!-- Financial trend -->
-          <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">Financial trend</h2>
-                <p class="mt-1 text-xs text-slate-400">Income and expenses across the last six months</p>
-              </div>
-              <div class="flex gap-3 text-[11px] text-slate-500">
-                <span class="flex items-center gap-1.5">
-                  <span class="h-2 w-2 rounded-full bg-teal-600"></span>Income
-                </span>
-                <span class="flex items-center gap-1.5">
-                  <span class="h-2 w-2 rounded-full bg-rose-400"></span>Expenses
-                </span>
-              </div>
-            </div>
-
-            @if (data.monthlyTrends.length) {
-              <div class="mt-5">
-                <svg viewBox="0 0 100 65" preserveAspectRatio="none" class="h-48 w-full overflow-visible">
-                  <line x1="5" y1="10" x2="95" y2="10" stroke="#E2E8F0" stroke-dasharray="1 2"/>
-                  <line x1="5" y1="30" x2="95" y2="30" stroke="#E2E8F0" stroke-dasharray="1 2"/>
-                  <line x1="5" y1="50" x2="95" y2="50" stroke="#E2E8F0" stroke-dasharray="1 2"/>
-                  <polyline [attr.points]="trendPoints('income')" fill="none" stroke="#0D9488" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <polyline [attr.points]="trendPoints('expenses')" fill="none" stroke="#FB7185" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  @for (point of trendCoordinates('income'); track $index) {
-                    <circle [attr.cx]="point.x" [attr.cy]="point.y" r="1.7" fill="#0D9488"/>
-                  }
-                  @for (point of trendCoordinates('expenses'); track $index) {
-                    <circle [attr.cx]="point.x" [attr.cy]="point.y" r="1.7" fill="#FB7185"/>
-                  }
-                </svg>
-                <div class="mt-2 flex justify-between gap-2">
-                  @for (trend of data.monthlyTrends; track $index) {
-                    <span class="flex-1 text-center text-[10px] font-medium text-slate-400">{{ trend.label }}</span>
-                  }
-                </div>
-              </div>
-            } @else {
-              <p class="py-16 text-center text-xs text-slate-400">No trend data available.</p>
-            }
-          </section>
-
           <!-- Recent transactions -->
-          <section class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-5">
+          <section class="mt-6 overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 p-5">
               <div>
-                <h2 class="text-sm font-bold text-slate-900">Recent transactions</h2>
-                <p class="mt-1 text-xs text-slate-400">Your latest financial activity</p>
+                <h2 class="font-bold text-neutral-900">Recent transactions</h2>
+                <p class="mt-1 text-xs text-neutral-500">Your latest financial activity</p>
               </div>
               <a routerLink="/transactions"
-                class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-teal-600 hover:bg-teal-50 hover:text-teal-700">
+                class="rounded-xl border border-neutral-200 px-4 py-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-50">
                 View all
               </a>
             </div>
 
             @if (data.recentTransactions.length) {
               <div class="overflow-x-auto">
-                <table class="w-full min-w-[600px] text-left text-xs">
-                  <thead class="bg-slate-50 text-[10px] uppercase tracking-wide text-slate-400">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
                     <tr>
-                      <th class="px-5 py-3.5 font-semibold">Description</th>
-                      <th class="px-5 py-3.5 font-semibold">Category</th>
-                      <th class="px-5 py-3.5 font-semibold">Date</th>
-                      <th class="px-5 py-3.5 text-right font-semibold">Amount</th>
+                      <th class="px-5 py-4 font-semibold">Description</th>
+                      <th class="px-5 py-4 font-semibold">Category</th>
+                      <th class="px-5 py-4 font-semibold">Date</th>
+                      <th class="px-5 py-4 font-semibold">Type</th>
+                      <th class="px-5 py-4 text-right font-semibold">Amount</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-slate-100">
+                  <tbody class="divide-y divide-neutral-100">
                     @for (t of data.recentTransactions; track t.id) {
-                      <tr class="transition hover:bg-slate-50">
-                        <td class="px-5 py-4 font-semibold text-slate-800">{{ t.description }}</td>
-                        <td class="px-5 py-4 text-slate-500">{{ t.categoryName }}</td>
-                        <td class="px-5 py-4 text-slate-500">{{ t.transactionDate | date:'mediumDate' }}</td>
+                      <tr class="transition hover:bg-neutral-50">
+                        <td class="px-5 py-4 font-semibold text-neutral-800">{{ t.description || 'Transaction' }}</td>
+                        <td class="px-5 py-4 text-neutral-500">{{ t.categoryName || 'Uncategorized' }}</td>
+                        <td class="px-5 py-4 text-neutral-500">{{ t.transactionDate | date:'mediumDate' }}</td>
+                        <td class="px-5 py-4">
+                          <span class="rounded-full px-3 py-1 text-xs font-semibold"
+                            [class.bg-emerald-50]="t.type === 'Income'"
+                            [class.text-emerald-700]="t.type === 'Income'"
+                            [class.bg-red-50]="t.type === 'Expense'"
+                            [class.text-red-700]="t.type === 'Expense'">
+                            {{ t.type }}
+                          </span>
+                        </td>
                         <td class="px-5 py-4 text-right font-bold"
-                          [class.text-emerald-700]="t.type === 'Income'"
-                          [class.text-rose-600]="t.type === 'Expense'">
-                          {{ t.type === 'Income' ? '+' : '-' }}
-                          {{ t.amount | currency:'PKR':'symbol':'1.0-0' }}
+                          [class.text-emerald-600]="t.type === 'Income'"
+                          [class.text-red-600]="t.type === 'Expense'">
+                          {{ t.type === 'Income' ? '+' : '-' }}{{ t.amount | currency:'PKR':'symbol':'1.0-0' }}
                         </td>
                       </tr>
                     }
@@ -325,7 +264,11 @@ interface DashboardData {
                 </table>
               </div>
             } @else {
-              <p class="p-10 text-center text-xs text-slate-400">No transactions available.</p>
+              <div class="p-14 text-center">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-100 text-2xl text-neutral-400">↗</div>
+                <h3 class="mt-4 font-bold text-neutral-800">No transactions found</h3>
+                <p class="mt-1 text-sm text-neutral-500">Nothing was recorded for this month.</p>
+              </div>
             }
           </section>
         }
@@ -346,8 +289,8 @@ export class DashboardComponent implements OnInit {
   private transactions: DashboardTransaction[] = [];
 
   chartColors = [
-    '#0F766E', '#64748B', '#0D9488', '#94A3B8',
-    '#334155', '#14B8A6', '#475569', '#5EEAD4'
+    '#2563EB', '#0F172A', '#60A5FA', '#64748B',
+    '#1D4ED8', '#94A3B8', '#93C5FD', '#334155'
   ];
 
   months = [
@@ -589,22 +532,16 @@ export class DashboardComponent implements OnInit {
     this.loadDashboard();
   }
 
-  clamp(value: number): number {
-    return Math.max(0, Math.min(100, value || 0));
-  }
-
-  barWidth(value: number): number {
+  /** Height (in %) of a column, relative to the largest value in the chart. */
+  barHeight(value: number): number {
     if (!this.data?.monthlyTrends?.length) return 0;
 
     const max = Math.max(
       1,
-      ...this.data.monthlyTrends.flatMap(t => [
-        t.income,
-        t.expenses
-      ])
+      ...this.data.monthlyTrends.flatMap(t => [t.income, t.expenses])
     );
 
-    return Math.max(0, value / max * 100);
+    return Math.max(2, (value / max) * 100);
   }
 
   donutDash(percentage: number): string {
@@ -618,29 +555,5 @@ export class DashboardComponent implements OnInit {
     return -this.data.expenseBreakdown
       .slice(0, index)
       .reduce((sum, item) => sum + Math.max(0, item.percentage), 0);
-  }
-
-  trendCoordinates(
-    key: 'income' | 'expenses'
-  ): { x: number; y: number }[] {
-    const trends = this.data?.monthlyTrends || [];
-
-    const max = Math.max(
-      1,
-      ...trends.flatMap(t => [t.income, t.expenses])
-    );
-
-    return trends.map((trend, index) => ({
-      x: trends.length === 1
-        ? 50
-        : 5 + index * (90 / (trends.length - 1)),
-      y: 55 - (Math.max(0, trend[key]) / max) * 48
-    }));
-  }
-
-  trendPoints(key: 'income' | 'expenses'): string {
-    return this.trendCoordinates(key)
-      .map(point => `${point.x},${point.y}`)
-      .join(' ');
   }
 }
